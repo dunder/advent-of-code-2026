@@ -5,13 +5,6 @@ namespace Puzzles;
 // --- Day 01: Phrase ---
 public class Day01
 {
-    private readonly ITestOutputHelper output;
-
-    public Day01(ITestOutputHelper output)
-    {
-        this.output = output;
-    }
-
     private static int Problem1(string[] input)
     {
         return 0;
