@@ -7,16 +7,22 @@ public class Day01
 {
     private static int Problem1(string[] input)
     {
-        var groups = input.Select(int.Parse).GroupBy(x => x);
-        var ordered = groups.OrderByDescending(g => g.Count()).ToList();
-        return ordered[0].Key * ordered[1].Key * ordered[2].Key;
+        return input
+            .Select(int.Parse)
+            .GroupBy(x => x)
+            .OrderByDescending(g => g.Count())
+            .Take(3)
+            .Aggregate(1, (acc, g) => g.Key * acc);
     }
 
     private static int Problem2(string[] input)
     {
-        var groups = input.Select(int.Parse).GroupBy(x => x);
-        var ordered = groups.OrderBy(g => g.Count()).ToList();
-        return ordered[0].Key * ordered[1].Key * ordered[2].Key;
+        return input
+            .Select(int.Parse)
+            .GroupBy(x => x)
+            .OrderBy(g => g.Count())
+            .Take(3)
+            .Aggregate(1, (acc, g) => g.Key * acc);
     }
 
     [Fact]
