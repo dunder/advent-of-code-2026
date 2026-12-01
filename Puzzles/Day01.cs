@@ -2,17 +2,21 @@ using static Util.InputReader;
 
 namespace Puzzles;
 
-// --- Day 01: Phrase ---
+// --- Day 01: Dusty Shed ---
 public class Day01
 {
     private static int Problem1(string[] input)
     {
-        return 0;
+        var groups = input.Select(int.Parse).GroupBy(x => x);
+        var ordered = groups.OrderByDescending(g => g.Count()).ToList();
+        return ordered[0].Key * ordered[1].Key * ordered[2].Key;
     }
 
     private static int Problem2(string[] input)
     {
-        return 0;
+        var groups = input.Select(int.Parse).GroupBy(x => x);
+        var ordered = groups.OrderBy(g => g.Count()).ToList();
+        return ordered[0].Key * ordered[1].Key * ordered[2].Key;
     }
 
     [Fact]
@@ -20,7 +24,7 @@ public class Day01
     {
         var input = ReadLineInput();
 
-        Assert.Equal(-1, Problem1(input));
+        Assert.Equal(108962172, Problem1(input));
     }
 
     [Fact]
@@ -28,7 +32,7 @@ public class Day01
     {
         var input = ReadLineInput();
 
-        Assert.Equal(-1, Problem2(input));
+        Assert.Equal(7919340, Problem2(input));
     }
 
     [Fact]
@@ -37,7 +41,7 @@ public class Day01
     {
         var exampleInput = ReadExampleLineInput("Example");
 
-        Assert.Equal(-1, Problem1(exampleInput));
+        Assert.Equal(186276, Problem1(exampleInput));
     }
 
     [Fact]
@@ -46,6 +50,6 @@ public class Day01
     {
         var exampleInput = ReadExampleLineInput("Example");
 
-        Assert.Equal(-1, Problem2(exampleInput));
+        Assert.Equal(193050, Problem2(exampleInput));
     }
 }
