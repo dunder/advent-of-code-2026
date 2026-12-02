@@ -1,44 +1,13 @@
-using System.Drawing;
 using static Util.InputReader;
-using static Util.MathUtil;
 
 namespace Puzzles;
 
-// --- Day 02: Phrase ---
+// --- Day 02: Fulminating Farmland ---
 public class Day02
 {
-    private static int Problem1(string input)
-    {
-        int current = 0;
+    private static char[] waypoints = ['r','o','y','g','b','v'];
 
-        char[] waypoints = ['r','o','y','g','b','v'];
-
-        int count = 0;
-
-        for (int i = 0; i < input.Length; i++)
-        {
-            char target = input[i];
-            do
-            {
-                count++;
-                current++;
-            }while (target != waypoints[current % 6]);
-        }
-        return count;
-    }
-
-    private static int Problem2(string input)
-    {
-        Dictionary<char, int> left = new Dictionary<char, int> {
-            ['r'] = 0,
-            ['o'] = 0,
-            ['y'] = 0,
-            ['g'] = 0,
-            ['b'] = 0,
-            ['v'] = 0,
-        };
-
-        int ColorIndex(char color) => color switch
+    private static int ColorIndex(char color) => color switch
         {
             'r' => 0,
             'o' => 1,
@@ -49,40 +18,63 @@ public class Day02
             _ => throw new ArgumentOutOfRangeException($"Wrong color: {color}")
         };
 
+    private static int Distance(int from, int to)
+    {
+        return from < to ? to - from : waypoints.Length - from + to;
+    }
+
+    private static int Problem1(string input)
+    {
+        int current = 0;
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            char target = input[i];
+            int distance = Distance(current % waypoints.Length, ColorIndex(target));
+            current += distance;
+        }
+
+        return current;
+    }
+
+    private static int Problem2(string input)
+    {
+        Dictionary<int, int> left = new Dictionary<int, int> {
+            [0] = 0,
+            [1] = 0,
+            [2] = 0,
+            [3] = 0,
+            [4] = 0,
+            [5] = 0,
+        };
+
         foreach (var c in input)
         {
-            left[c] += 1;
+            left[ColorIndex(c)] += 1;
         }
 
-        char[] waypoints = ['r','o','y','g','b','v'];
-
-        (int target, int steps) BestTarget(int from)
+        int DistanceToBestTarget(int from)
         {
-            int steps = 6;
-            while (steps >= 0)
+            int target = from + waypoints.Length;
+
+            while (target > from && left[target % waypoints.Length] == 0)
             {
-                int check = Mod(from - (6 - steps), 6);
-                int colorIndex = check % 6;
-                char target = waypoints[colorIndex];
-                if (left[target] > 0)
-                {
-                    return (colorIndex, steps);
-                }
-                steps--;
+                target -= 1;
             }
-            return (waypoints[from % 6], 0);
+
+            return target - from;
         }
 
-        int target = 0;
-        int count = 0;
+        int current = 0;
+
         while (left.Values.Any(x => x > 0))
         {
-            (target, int steps) = BestTarget(target);
-            left[waypoints[target % 6]] -= 1;
-            count += steps;
+            int distance = DistanceToBestTarget(current);
+            current += distance;
+            left[current % waypoints.Length] -= 1;
         }
 
-        return count;
+        return current;
     }
 
     [Fact]
