@@ -5,7 +5,7 @@ namespace Puzzles;
 // --- Day 02: Fulminating Farmland ---
 public class Day02
 {
-    private static char[] waypoints = ['r','o','y','g','b','v'];
+    private const int Waypoints = 6;
 
     private static int ColorIndex(char color) => color switch
         {
@@ -20,7 +20,7 @@ public class Day02
 
     private static int Distance(int from, int to)
     {
-        return from < to ? to - from : waypoints.Length - from + to;
+        return from < to ? to - from : Waypoints - from + to;
     }
 
     private static int Problem1(string input)
@@ -30,7 +30,7 @@ public class Day02
         for (int i = 0; i < input.Length; i++)
         {
             char target = input[i];
-            int distance = Distance(current % waypoints.Length, ColorIndex(target));
+            int distance = Distance(current % Waypoints, ColorIndex(target));
             current += distance;
         }
 
@@ -39,39 +39,24 @@ public class Day02
 
     private static int Problem2(string input)
     {
-        Dictionary<int, int> left = new Dictionary<int, int> {
-            [0] = 0,
-            [1] = 0,
-            [2] = 0,
-            [3] = 0,
-            [4] = 0,
-            [5] = 0,
-        };
+        int[] left = new int[Waypoints];
 
         foreach (var c in input)
         {
             left[ColorIndex(c)] += 1;
         }
 
-        int DistanceToBestTarget(int from)
-        {
-            int target = from + waypoints.Length;
-
-            while (target > from && left[target % waypoints.Length] == 0)
-            {
-                target -= 1;
-            }
-
-            return target - from;
-        }
-
         int current = 0;
 
-        while (left.Values.Any(x => x > 0))
+        for (int i = 0; i < input.Length; i++)
         {
-            int distance = DistanceToBestTarget(current);
+            int distance = Waypoints;
+            while (left[(current + distance) % Waypoints] == 0 && distance > 0)
+            {
+                distance--;
+            }
             current += distance;
-            left[current % waypoints.Length] -= 1;
+            left[current % Waypoints] -= 1;
         }
 
         return current;
