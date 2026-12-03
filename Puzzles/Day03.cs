@@ -7,10 +7,9 @@ namespace Puzzles;
 // --- Day 03: Foggy Forest ---
 public class Day03
 {
-    private static int CountSquares(char[,] map)
-    {
-        var s = map.RenderAsString();
 
+    private static HashSet<(int row, int column)> CreateTreeSet(char[,] map)
+    {
         HashSet<(int row, int column)> trees = [];
 
         for (int row = 0; row < map.GetLength(0); row++)
@@ -24,65 +23,36 @@ public class Day03
             }
         }
 
-        int count = 0;
-
-        foreach (var tree in trees)
-        {
-            for (int column = tree.column + 1; column < map.GetLength(1); column++)
-            {
-                if (!trees.Contains((tree.row, column)))
-                {
-                    continue;
-                }
-
-                int gap = column - tree.column;
-                int lowerRow = tree.row + gap;
-
-                var lowerLeft = (lowerRow, tree.column);
-                var lowerRight = (lowerRow, column);
-
-                if (map.InBounds(lowerLeft) && trees.Contains(lowerLeft) &&
-                    map.InBounds(lowerRight) && trees.Contains(lowerRight))
-                {
-                    count++;
-                }
-            }
-        }
-
-        return count;
+        return trees;
     }
 
-    private static int CountRotatedSquares(char[,] map)
+    private static ((int row, int column), (int row, int column)) FindLowerCorners(
+        (int row, int column) topLeft,
+        (int row, int column) topRight)
     {
-        var s = map.RenderAsString();
+        int cd = topRight.column - topLeft.column;
+        int rd = topRight.row - topLeft.row;
 
-        HashSet<(int row, int column)> trees = [];
+        var lowerRight = (topRight.row + cd, topRight.column - rd);
+        var lowerLeft = (topLeft.row + cd, topLeft.column - rd);
 
-        for (int row = 0; row < map.GetLength(0); row++)
-        {
-            for (int column = 0; column < map.GetLength(1); column++)
-            {
-                if (map[row, column] == '#')
-                {
-                    trees.Add((row, column));
-                }
-            }
-        }
+        return (lowerLeft, lowerRight);
+    }
+
+    private static int CountSquares(char[,] map,
+        Func<HashSet<(int row, int column)>, (int row, int column), IEnumerable<(int row, int column)>> potentialTopRightCorners)
+    {
+        HashSet<(int row, int column)> trees = CreateTreeSet(map);
 
         int count = 0;
 
         foreach (var topLeft in trees.ToList())
         {
-            foreach (var topRight in trees.Where(t => t.column > topLeft.column && t.row >= topLeft.row))
+            foreach (var topRight in potentialTopRightCorners(trees, topLeft))
             {
-                int cd = topRight.column - topLeft.column;
-                int rd = topRight.row - topLeft.row;
+                ((int row, int column), (int row, int column)) x = FindLowerCorners(topLeft, topRight);
 
-                var lowerRight = (topRight.row + cd, topRight.column - rd);
-                var lowerLeft = (topLeft.row + cd, topLeft.column - rd);
-
-                if (map.InBounds(lowerLeft) && trees.Contains(lowerLeft) &&
-                    map.InBounds(lowerRight) && trees.Contains(lowerRight))
+                if (trees.Contains(x.Item1) && trees.Contains(x.Item2))
                 {
                     count++;
                 }
@@ -94,12 +64,18 @@ public class Day03
 
     private static int Problem1(string[] input)
     {
-        return CountSquares(input.ToMap());
+        var topRights = (HashSet<(int row, int column)> trees, (int row, int column) topLeft) =>
+            trees.Where(t => t.column > topLeft.column && t.row == topLeft.row);
+
+        return CountSquares(input.ToMap(), topRights);
     }
 
     private static int Problem2(string[] input)
     {
-        return CountRotatedSquares(input.ToMap());
+        var topRights = (HashSet<(int row, int column)> trees, (int row, int column) topLeft) =>
+          trees.Where(t => t.column > topLeft.column && t.row >= topLeft.row);
+
+        return CountSquares(input.ToMap(), topRights);
     }
 
     [Fact]
