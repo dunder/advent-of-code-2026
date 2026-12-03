@@ -59,6 +59,11 @@ public static class MapExtensions
         return map;
     }
 
+    public static bool InBounds<T>(this T[,] map, (int row, int column) position)
+    {
+        return map.InBounds(position.row, position.column);
+    }
+
     public static bool InBounds<T>(this T[,] map, int row, int column)
     {
         int rows = map.GetLength(0);
