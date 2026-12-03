@@ -83,8 +83,10 @@ public class MapExtensionsTests
         char[,] map = exampleInput.ToMap();
 
         char[] adjacent = map.AdjacentValues(row, column).ToArray();
+        char[] adjacentPosition = map.AdjacentValues(new (row, column)).ToArray();
 
         Assert.Equal(expected.Order(), adjacent.Order());
+        Assert.Equal(expected.Order(), adjacentPosition.Order());
     }
 
     [Theory]
@@ -122,8 +124,10 @@ public class MapExtensionsTests
         char[,] map = exampleInput.ToMap();
 
         IEnumerable<char> adjacent = map.AdjacentValues(row, column, selection);
+        IEnumerable<char> adjacentPosition = map.AdjacentValues(new (row, column), selection);
 
         Assert.Equal(expected.Order(), adjacent.Order());
+        Assert.Equal(expected.Order(), adjacentPosition.Order());
     }
 
     [Theory]
@@ -153,9 +157,9 @@ public class MapExtensionsTests
         char[,] map = exampleInput.ToMap();
 
         bool actual = map.InBounds(row, column);
-        bool actualTuple = map.InBounds((row, column));
+        bool actualPosition = map.InBounds(new Position(row, column));
 
         Assert.Equal(expected, actual);
-        Assert.Equal(expected, actualTuple);
+        Assert.Equal(expected, actualPosition);
     }
 }

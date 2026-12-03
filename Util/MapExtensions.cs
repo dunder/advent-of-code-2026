@@ -11,34 +11,34 @@ public enum AdjacentSelection
 
 public static class MapExtensions
 {
-    private static readonly (int row, int column)[] AdjacentOffsets =
+    private static readonly Position[] AdjacentOffsets =
     [
-        (-1, -1),
-        (-1, 0),
-        (-1, 1),
+        new (-1, -1),
+        new (-1, 0),
+        new (-1, 1),
 
-        (0, -1),
-        (0, 1),
+        new (0, -1),
+        new (0, 1),
 
-        (1, -1),
-        (1, 0),
-        (1, 1),
+        new (1, -1),
+        new (1, 0),
+        new (1, 1),
     ];
 
-    private static readonly (int row, int column)[] AdjacentOffsetsOrthogonal =
+    private static readonly Position[] AdjacentOffsetsOrthogonal =
     [
-        (-1, 0),
-        (0, -1),
-        (0, 1),
-        (1, 0),
+        new (-1, 0),
+        new (0, -1),
+        new (0, 1),
+        new (1, 0),
     ];
 
-    private static readonly (int row, int column)[] AdjacentOffsetsDiagonal =
+    private static readonly Position[] AdjacentOffsetsDiagonal =
     [
-        (-1, -1),
-        (-1, 1),
-        (1, -1),
-        (1, 1),
+        new (-1, -1),
+        new (-1, 1),
+        new (1, -1),
+        new (1, 1),
     ];
 
     public static char[,] ToMap(this string[] input)
@@ -59,9 +59,9 @@ public static class MapExtensions
         return map;
     }
 
-    public static bool InBounds<T>(this T[,] map, (int row, int column) position)
+    public static bool InBounds<T>(this T[,] map, Position position)
     {
-        return map.InBounds(position.row, position.column);
+        return map.InBounds(position.Row, position.Column);
     }
 
     public static bool InBounds<T>(this T[,] map, int row, int column)
@@ -75,6 +75,11 @@ public static class MapExtensions
 
     public static IEnumerable<T> AdjacentValues<T>(this T[,] map, int row, int column, AdjacentSelection selection = AdjacentSelection.All)
     {
+        return AdjacentValues(map, new (row, column), selection);
+    }
+
+    public static IEnumerable<T> AdjacentValues<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
+    {
         var adjacent = selection switch
         {
             AdjacentSelection.Diagonal => AdjacentOffsetsDiagonal,
@@ -84,9 +89,9 @@ public static class MapExtensions
         };
 
         return adjacent
-            .Select(o => (row: row + o.row, column: column + o.column))
-            .Where(p => map.InBounds(p.row, p.column))
-            .Select(p => map[p.row, p.column]);
+            .Select(o => position + o)
+            .Where(map.InBounds)
+            .Select(p => map[p.Row, p.Column]);
     }
 
     public static string RenderAsString<T>(this T[,] map)

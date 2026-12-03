@@ -1,6 +1,5 @@
 using static Util.InputReader;
 using Util;
-using System.Data;
 
 namespace Puzzles;
 
@@ -8,9 +7,9 @@ namespace Puzzles;
 public class Day03
 {
 
-    private static HashSet<(int row, int column)> CreateTreeSet(char[,] map)
+    private static HashSet<Position> CreateTreeSet(char[,] map)
     {
-        HashSet<(int row, int column)> trees = [];
+        HashSet<Position> trees = [];
 
         for (int row = 0; row < map.GetLength(0); row++)
         {
@@ -18,7 +17,7 @@ public class Day03
             {
                 if (map[row, column] == '#')
                 {
-                    trees.Add((row, column));
+                    trees.Add(new (row, column));
                 }
             }
         }
@@ -26,33 +25,33 @@ public class Day03
         return trees;
     }
 
-    private static ((int row, int column), (int row, int column)) FindLowerCorners(
-        (int row, int column) topLeft,
-        (int row, int column) topRight)
+    private static (Position lowerLeft, Position lowerRight) FindLowerCorners(Position topLeft, Position topRight)
     {
-        int cd = topRight.column - topLeft.column;
-        int rd = topRight.row - topLeft.row;
+        int cd = topRight.Column - topLeft.Column;
+        int rd = topRight.Row - topLeft.Row;
 
-        var lowerRight = (topRight.row + cd, topRight.column - rd);
-        var lowerLeft = (topLeft.row + cd, topLeft.column - rd);
+        Position delta = new (cd, -rd);
+
+        Position lowerRight = topRight + delta;
+        Position lowerLeft = topLeft + delta;
 
         return (lowerLeft, lowerRight);
     }
 
     private static int CountSquares(char[,] map,
-        Func<HashSet<(int row, int column)>, (int row, int column), IEnumerable<(int row, int column)>> potentialTopRightCorners)
+        Func<HashSet<Position>, Position, IEnumerable<Position>> potentialTopRightCorners)
     {
-        HashSet<(int row, int column)> trees = CreateTreeSet(map);
+        HashSet<Position> trees = CreateTreeSet(map);
 
         int count = 0;
 
-        foreach (var topLeft in trees.ToList())
+        foreach (var topLeft in trees)
         {
             foreach (var topRight in potentialTopRightCorners(trees, topLeft))
             {
-                ((int row, int column), (int row, int column)) x = FindLowerCorners(topLeft, topRight);
+                (Position lowerLeft, Position lowerRight) = FindLowerCorners(topLeft, topRight);
 
-                if (trees.Contains(x.Item1) && trees.Contains(x.Item2))
+                if (trees.Contains(lowerLeft) && trees.Contains(lowerRight))
                 {
                     count++;
                 }
@@ -64,16 +63,16 @@ public class Day03
 
     private static int Problem1(string[] input)
     {
-        var topRights = (HashSet<(int row, int column)> trees, (int row, int column) topLeft) =>
-            trees.Where(t => t.column > topLeft.column && t.row == topLeft.row);
+        var topRights = (HashSet<Position> trees, Position topLeft) =>
+            trees.Where(t => t.Column > topLeft.Column && t.Row == topLeft.Row);
 
         return CountSquares(input.ToMap(), topRights);
     }
 
     private static int Problem2(string[] input)
     {
-        var topRights = (HashSet<(int row, int column)> trees, (int row, int column) topLeft) =>
-          trees.Where(t => t.column > topLeft.column && t.row >= topLeft.row);
+        var topRights = (HashSet<Position> trees, Position topLeft) =>
+          trees.Where(t => t.Column > topLeft.Column && t.Row >= topLeft.Row);
 
         return CountSquares(input.ToMap(), topRights);
     }
