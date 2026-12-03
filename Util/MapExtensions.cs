@@ -91,17 +91,23 @@ public static class MapExtensions
 
     public static string RenderAsString<T>(this T[,] map)
     {
-        StringBuilder sb = new();
+        StringBuilder sb = new(map.GetLength(1));
 
-        for (int row = 0; row < map.GetLength(0); row++)
+        int rows = map.GetLength(0);
+        int columns = map.GetLength(1);
+
+        List<string> lines = new(map.GetLength(0));
+
+        for (int row = 0; row < rows; row++)
         {
-            for (int column = 0; column < map.GetLength(1); column++)
+            for (int column = 0; column < columns; column++)
             {
                 sb.Append(map[row, column]);
             }
-            sb.AppendLine();
+            lines.Add(sb.ToString());
+            sb.Clear();
         }
 
-        return sb.ToString();
+        return string.Join(Environment.NewLine, lines);
     }
 }
