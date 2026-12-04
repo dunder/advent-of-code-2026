@@ -2,7 +2,7 @@ using static Util.InputReader;
 
 namespace Puzzles;
 
-// --- Day 04: Phrase ---
+// --- Day 04: Perilous Pier ---
 public class Day04
 {
     private static char[] colors = ['r', 'o', 'y', 'g', 'b', 'v'];
@@ -27,35 +27,6 @@ public class Day04
         }
 
         return true;
-    }
-
-    private static int PatternRecurse(string barcode)
-    {
-        (int pos, int min) PatternMatch(string barcode, string pattern, int pos)
-        {
-            if (pos == barcode.Length || TryPattern(barcode, pattern))
-            {
-                return (pos, pattern.Length);
-            }
-
-            if (barcode[pos] == '?')
-            {
-                List<(int pos, int min)> mins = [];
-                foreach (var color in colors)
-                {
-                    mins.Add(PatternMatch(barcode, pattern + color, pos + 1));
-                }
-                return mins.MinBy(m => m.min);
-            }
-            else
-            {
-                return PatternMatch(barcode, pattern + barcode[pos], pos + 1);
-            }
-        }
-
-        var x = PatternMatch(barcode, "", 0);
-
-        return x.min;
     }
 
     private static int PatternSearch(string barcode)
@@ -148,6 +119,7 @@ public class Day04
             {
                 skip = false;
             }
+
             start++;
         }
 
@@ -160,6 +132,7 @@ public class Day04
                 return pattern.Length;
             }
         }
+
         return barcode.Length;
     }
 
