@@ -45,19 +45,6 @@ public class Day06
         }
     }
 
-    // 801  -  261  -  1628 -  1114 -
-    //  |       |       |       |
-    // 321  -  330  -  309  -  1399 -
-    //  |       |       |       |
-    // 1056 -  181  -  458  -  611  -
-    //  |       |       |       |
-    // 942  -  1084 -  1492 -  271  -
-    //  |       |       |       |
-    //
-
-
-
-
     /// <summary>
     /// Flip the coordinate stystem horizontally means the column index is inverted,
     /// the last column becomes the first and vice versa.
@@ -172,11 +159,6 @@ public class Day06
         File.WriteAllLines(@$"C:\temp\aoc\output{index}.txt", lines);
     }
 
-    private static bool InLayer(Position min, Position max, Position test)
-    {
-        return test.Row == min.Row || test.Row == max.Row || test.Column == min.Column || test.Column == max.Column;
-    }
-
     private static int Untangle()
     {
         var corners = connections.Where(kvp => kvp.Value.Count == 2);
@@ -264,7 +246,6 @@ public class Day06
                 positions.Add(start, currentPosition);
                 positionLookup.Add(currentPosition, start);
                 visited.Add(start);
-                // visited = [start];
                 continue;
             }
 
@@ -299,7 +280,6 @@ public class Day06
                 currentDirection++;
             }
 
-
             if (minPosition.Row > 0)
             {
                 var anchor = Anchor();
@@ -310,8 +290,7 @@ public class Day06
             {
                 continue;
             }
-            // we must select the correct one here, it should connect to the layer
-            // above, use the positions lookup
+
             currentLight = nextCandidates.First();
 
             positions.Add(currentLight, currentPosition);
@@ -323,18 +302,7 @@ public class Day06
         } while(true);
     }
 
-    private static int Problem1(string[] input)
-    {
-        LoadConnections(input);
-
-
-        var centerLight = Untangle();
-
-
-        return centerLight;
-    }
-
-   private static Dictionary<int, Position> MoveId1IntoPosition(Dictionary<int, Position> coordinates, Position target)
+    private static Dictionary<int, Position> MoveId1IntoPosition(Dictionary<int, Position> coordinates, Position target)
     {
         Position originalPosition = coordinates[1];
         Position delta = target - originalPosition;
@@ -348,11 +316,20 @@ public class Day06
             ).ToDictionary();
     }
 
-    private static string Problem2(string[] input, bool example = false)
+    private static int Problem1(string[] input)
     {
         LoadConnections(input);
 
         var centerLight = Untangle();
+
+        return centerLight;
+    }
+
+    private static string Problem2(string[] input, bool example = false)
+    {
+        LoadConnections(input);
+
+        var _ = Untangle();
 
         List<Dictionary<int, Position>> variants = [positions, FlipHorizontal(positions)];
 
