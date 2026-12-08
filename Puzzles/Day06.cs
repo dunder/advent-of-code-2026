@@ -1,5 +1,4 @@
-using System.Runtime;
-using Microsoft.Testing.Platform.Extensions.ArtifactPostProcessing;
+using System.Text;
 using Util;
 using static Util.InputReader;
 
@@ -8,9 +7,20 @@ namespace Puzzles;
 // --- Day 06: Obscured Airfield ---
 public class Day06
 {
-    private static Dictionary<int, List<int>> ParseConnections(string[] input)
+    private static Dictionary<int, List<int>> connections = [];
+    private static Dictionary<int, Position> positions = [];
+    private static Dictionary<Position, int> positionLookup = [];
+
+    public Day06()
     {
-        Dictionary<int, List<int>> connections = [];
+        connections = [];
+        positions = [];
+        positionLookup = [];
+    }
+
+    private static void LoadConnections(string[] input)
+    {
+        connections = [];
 
         foreach (var line in input)
         {
@@ -33,75 +43,20 @@ public class Day06
                 connections[to].Add(from);
             }
         }
-
-        return connections;
     }
 
-    private static void Disconnect(Dictionary<int, List<int>> connections, int light)
-    {
-        var connected = connections[light];
-
-        foreach (var c in connected)
-        {
-            connections[c].Remove(light);
-        }
-
-        connections.Remove(light);
-    }
-
-    private static int FindNextStart(Dictionary<int, List<int>> connetions, int start)
-    {
-        int side = connetions[start].First();
-        return connetions[side].Single(light => connetions[light].Count == 4);
-    }
-
-    private static (List<int> outerLights, int nextStartCorner) UntangleOuterLayer(Dictionary<int, List<int>> connections, int fromCornerLight)
-    {
-        var corners = connections.Where(kvp => kvp.Value.Count == 2);
-
-        int start = fromCornerLight;
-        int nextStartCandidate = FindNextStart(connections, start);
-        int next = connections[start].First();
-
-        List<int> outerLights = [start, next];
-
-        while (true)
-        {
-            Func<int, bool> hasNextSide = light => connections[light].Count < 4 && !outerLights.Contains(light);
-            if (connections[next].Any(hasNextSide))
-            {
-                next = connections[next].First(hasNextSide);
-                outerLights.Add(next);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        return (outerLights, nextStartCandidate);
-    }
-
-    private static int Problem1(string[] input)
-    {
-        var connections = ParseConnections(input);
-
-        int startCorner = connections.First(kvp => kvp.Value.Count == 2).Key;
-
-        do
-        {
-            (List<int> outerLights, startCorner) = UntangleOuterLayer(connections, startCorner);
-
-            foreach (var light in outerLights)
-            {
-                Disconnect(connections, light);
-            }
-
-         } while(connections.Count > 1);
+    // 801  -  261  -  1628 -  1114 -
+    //  |       |       |       |
+    // 321  -  330  -  309  -  1399 -
+    //  |       |       |       |
+    // 1056 -  181  -  458  -  611  -
+    //  |       |       |       |
+    // 942  -  1084 -  1492 -  271  -
+    //  |       |       |       |
+    //
 
 
-        return connections.Single().Key;
-    }
+
 
     /// <summary>
     /// Flip the coordinate stystem horizontally means the column index is inverted,
@@ -135,17 +90,6 @@ public class Day06
         var maxRow = coordinates.Values.Max(v => v.Row);
         var maxColumn = coordinates.Values.Max(v => v.Column);
 
-
-        // en rad blir en ny kolumn
-        // en kolumn blir en ny rad
-
-        // första raden blir sista kolumnen
-        // sista raden blir första kolumnen
-
-        // första kolumnen blir första raden
-        // sista kolumnen blir sista raden
-
-
         return coordinates
             .Select(kvp =>
                 (
@@ -155,94 +99,7 @@ public class Day06
             ).ToDictionary();
     }
 
-   private static Dictionary<int, Position> MoveId1IntoPosition(Dictionary<int, Position> coordinates, Position target)
-    {
-        var maxRow = coordinates.Values.Max(v => v.Row);
-        var maxColumn = coordinates.Values.Max(v => v.Column);
-
-        Position originalPosition = coordinates[1];
-        Position delta = target - originalPosition;
-
-        return coordinates
-            .Select(kvp =>
-                (
-                    kvp.Key,
-                    kvp.Value + delta
-                )
-            ).ToDictionary();
-    }
-
-    private static Dictionary<int, Position> RotateAround(Dictionary<int, Position> coordinates, Position rotatePosition)
-    {
-        var minRow = coordinates.Values.Min(v => v.Row);
-        var minColumn = coordinates.Values.Min(v => v.Column);
-
-        var maxRow = coordinates.Values.Max(v => v.Row);
-        var maxColumn = coordinates.Values.Max(v => v.Column);
-
-        // ny min rad blir målets rad - (kolumnmax - målets kolumn)
-        // ny max rad blir målets rad + (målets kolumn - kolumnmin)
-
-        // ny min kolumn blir målets kolumn - (målets rad - radmin)
-        // ny max kolumn blir målets kolumn - (radmax - målets rad)
-
-        // origo == (8, 10) rad 8 kolumn 10
-
-        // min rad: 5
-        // max rad: 9
-
-        // min kolumn: 9
-        // max kolumn: 13
-
-        // (8, 9)  -> (9, 10)
-        // (8, 10) -> (8, 10)
-        // (8, 11) -> (7, 10)
-
-        // (7, 10) -> (8, 9)
-        // (7, 11) -> (7, 9)
-        // (7, 12) -> (6, 9)
-
-        // (9, 9)  -> (9, 11)
-        // (9, 10) -> (8, 11)
-        // (9, 11) -> (7, 11)
-
-        // referens: (8, 10)
-
-        // (8, 9) ->
-
-        // raden blir referenskolumnen + kolumnavståndet till referenskolumnen
-
-
-
-
-        // kolumnen blir referensraden + radavståndet till referensraden
-
-
-        // (9, 11) -> (7, 11)
-
-        // räkna ut delta mellan kolumnerna och raderna (med tecken)
-
-        // rad +1, kolumn +1
-
-        // 10 - 9 = +1
-        // 8 - 9 = -1
-
-        // (7, 11) -> (7, 9)
-
-        // rad -1, kolumn +1
-
-        return coordinates
-            .Select(kvp =>
-                (
-                    kvp.Key,
-                    new Position(
-                        rotatePosition.Column + (rotatePosition.Column - kvp.Value.Column),
-                        kvp.Value.Row + (kvp.Value.Row - rotatePosition.Row))
-                )
-            ).ToDictionary();
-    }
-
-    private static bool TryFit(Dictionary<int, Position> coordinates, out string result, int rotations, bool example = false)
+    private static bool TryFit(Dictionary<int, Position> coordinates, out string result, bool example = false)
     {
         result = "N/A";
 
@@ -265,99 +122,264 @@ public class Day06
 
         if (a1 == c1 && a2 == c2 && a3 == c3)
         {
-            result = $"{check.Row},{check.Column}";
+            result = check.ToAnswer();
             return true;
         }
 
         return false;
     }
 
-    private static string Problem2(string[] input, bool example = false)
+    private static void Print(Dictionary<int, List<int>> connections, Dictionary<int, Position> coordinates, int index)
     {
-        Dictionary<int, List<int>> connections = ParseConnections(input);
-        var original = new Dictionary<int, List<int>>(connections);
+        int max = coordinates.Values.Max(v => v.Row);
 
-        int startCorner = connections.First(kvp => kvp.Value.Count == 2).Key;
+        Dictionary<Position, int> lookoup = coordinates.Select(kvp => (kvp.Value, kvp.Key)).ToDictionary();
 
-        Dictionary<int, Position> coordinates = [];
+        List<string> lines = [];
+        StringBuilder line1 = new StringBuilder();
+        StringBuilder line2 = new StringBuilder();
+        StringBuilder line3 = new StringBuilder();
 
-        Position currentCorner = new(0, 0);
-
-        void MarkCoordinates(List<int> outerLights, Position currentCorner)
+        for (int row = 0; row <= max; row++)
         {
-            int direction = -1;
-
-            int row = currentCorner.Row;
-            int column = currentCorner.Column;
-
-            foreach (var light in outerLights)
+            for (int column = 0; column <= max; column++)
             {
-                if (connections[light].Count == 2)
+
+                // int id = lookoup[new Position(row, column)];
+                int id = 0;
+                List<int> cs = [];
+                if (lookoup.TryGetValue(new Position(row, column), out int value))
                 {
-                    direction++;
+                    id = value;
+                    cs = connections[id];
                 }
 
-                coordinates.Add(light, new (row, column));
+                line1.Append($"{id, -20} ");
+                string coord = $"{row},{column}";
+                line2.Append($"{coord, -20} ");
+                line3.Append($"{string.Join(",", cs), -20} ");
+            }
 
-                if (direction == 0)
+            lines.Add(line1.ToString());
+            lines.Add(line2.ToString());
+            lines.Add(line3.ToString());
+
+            line1.Clear();
+            line2.Clear();
+            line3.Clear();
+        }
+
+        File.WriteAllLines(@$"C:\temp\aoc\output{index}.txt", lines);
+    }
+
+    private static bool InLayer(Position min, Position max, Position test)
+    {
+        return test.Row == min.Row || test.Row == max.Row || test.Column == min.Column || test.Column == max.Column;
+    }
+
+    private static int Untangle()
+    {
+        var corners = connections.Where(kvp => kvp.Value.Count == 2);
+
+        var start = corners.First().Key;
+
+        var lightCount = connections.Keys.Count;
+        int squareDimension = (int)Math.Sqrt(lightCount);
+
+        Position startPosition = new(0,0);
+
+        List<Position> directions = [new (0, 1), new (1, 0), new (0, -1), new (-1, 0)];
+
+        int currentDirection = 0;
+
+        Position minPosition = startPosition;
+        Position maxPosition = new(squareDimension - 1, squareDimension - 1);
+
+        HashSet<int> visited = [start];
+
+        Position currentPosition = startPosition;
+        int currentLight = start;
+
+        positions.Add(start, startPosition);
+        positionLookup.Add(startPosition, start);
+
+        int Anchor()
+        {
+            return currentDirection switch
+            {
+                0 => positionLookup[currentPosition + new Position(-1, 0)],
+                1 => positionLookup[currentPosition + new Position(0, 1)],
+                2 => positionLookup[currentPosition + new Position(1, 0)],
+                3 => positionLookup[currentPosition + new Position(0, -1)],
+                _ => throw new ArgumentOutOfRangeException($"Invalid direction: {currentDirection}")
+            };
+        }
+
+        int laps = 0;
+        int stepCounter = 0;
+
+        Dictionary<int, List<int>> reducedConnections = connections
+            .Select(kvp => (kvp.Key, new List<int>(kvp.Value)))
+            .ToDictionary();
+
+        void Disconnect()
+        {
+            foreach (var light in visited.Where(reducedConnections.ContainsKey))
+            {
+                var connected = reducedConnections[light];
+
+                foreach (var c in connected)
                 {
-                    column++;
+                    reducedConnections[c].Remove(light);
                 }
-                else if (direction == 1)
-                {
-                    row++;
-                }
-                else if (direction == 2)
-                {
-                    column--;
-                }
-                else
-                {
-                    row--;
-                }
+
+                reducedConnections.Remove(light);
             }
         }
 
         do
         {
-            (List<int> outer, startCorner) = UntangleOuterLayer(connections, startCorner);
-
-            MarkCoordinates(outer, currentCorner);
-
-            foreach (var light in outer)
+            if (minPosition == maxPosition)
             {
-                Disconnect(connections, light);
+                // we have reached the center, return the center light
+                return currentLight;
             }
 
-            currentCorner = currentCorner + new Position(1, 1);
+            int dimension = squareDimension - 2 * laps;
+            bool fullLap = currentPosition == new Position(minPosition.Row + 1, minPosition.Column);
+            if (fullLap)
+            {
+                // We have made a round trip back, find the next inner corner and
+                // continue from there
+                currentLight = connections[currentLight].Single(c => !visited.Contains(c));
+                start = currentLight;
 
-         } while(connections.Count > 1);
+                minPosition += new Position(1,1);
+                maxPosition -= new Position(1,1);
+                currentDirection = 0;
+                stepCounter = 1;
+                laps++;
+                Disconnect();
+                currentPosition = minPosition;
+                positions.Add(start, currentPosition);
+                positionLookup.Add(currentPosition, start);
+                visited.Add(start);
+                // visited = [start];
+                continue;
+            }
 
+            List<int> connected = reducedConnections[currentLight];
+            List<int> nextCandidates = connected
+                .Where(c => !visited.Contains(c))
+                .Where(c => reducedConnections[c].Count < 4).ToList();
+
+            // 801  -  261  -  1628 -  1114 -
+            //  |       |       |       |
+            // 321  -  330  -  181  -  1084 -
+            //  |       |       |       |
+            // 1056 -  309  -  458  -  611  -
+            //  |       |       |       |
+            // 942  -  1399 -  1492 -  271  -
+            //  |       |       |       |
+            //
+
+            currentPosition += directions[currentDirection];
+
+            bool turn = currentPosition switch
+            {
+                (var r, var c) when r == minPosition.Row && c == maxPosition.Column => true,
+                (var r, var c) when r == maxPosition.Row && c == maxPosition.Column => true,
+                (var r, var c) when r == maxPosition.Row && c == minPosition.Column => true,
+                (var r, var c) when r == minPosition.Row && c == minPosition.Column => true,
+                _ => false
+            };
+
+            if (turn)
+            {
+                currentDirection++;
+            }
+
+
+            if (minPosition.Row > 0)
+            {
+                var anchor = Anchor();
+                nextCandidates = [nextCandidates.Single(c => connections[c].Contains(anchor))];
+            }
+
+            if (nextCandidates.Count == 0)
+            {
+                continue;
+            }
+            // we must select the correct one here, it should connect to the layer
+            // above, use the positions lookup
+            currentLight = nextCandidates.First();
+
+            positions.Add(currentLight, currentPosition);
+            positionLookup.Add(currentPosition, currentLight);
+            visited.Add(currentLight);
+
+            stepCounter++;
+
+        } while(true);
+    }
+
+    private static int Problem1(string[] input)
+    {
+        LoadConnections(input);
+
+
+        var centerLight = Untangle();
+
+
+        return centerLight;
+    }
+
+   private static Dictionary<int, Position> MoveId1IntoPosition(Dictionary<int, Position> coordinates, Position target)
+    {
+        Position originalPosition = coordinates[1];
+        Position delta = target - originalPosition;
+
+        return coordinates
+            .Select(kvp =>
+                (
+                    kvp.Key,
+                    kvp.Value + delta
+                )
+            ).ToDictionary();
+    }
+
+    private static string Problem2(string[] input, bool example = false)
+    {
+        LoadConnections(input);
+
+        var centerLight = Untangle();
+
+        List<Dictionary<int, Position>> variants = [positions, FlipHorizontal(positions)];
+
+        var altered = positions;
+
+        foreach (var _ in Enumerable.Range(1, 3))
+        {
+            altered = RotateClockwise(altered);
+            var flipped = FlipHorizontal(altered);
+            variants.Add(altered);
+            variants.Add(flipped);
+        }
 
         Position target = example ? new Position(11, 20) : new Position(47, 30);
 
-        var moved = MoveId1IntoPosition(coordinates, target);
-
-        var rotated = RotateAround(moved, target);
-
-        int rotations = 0;
-
-        foreach (var _ in Enumerable.Range(1, 4))
+        foreach (var variant in variants)
         {
-            if (TryFit(rotated, out string result, rotations, example))
+            var moved = MoveId1IntoPosition(variant, target);
+
+
+            foreach (var __ in Enumerable.Range(1, 4))
             {
-                return result;
+                if (TryFit(moved, out string result, example))
+                {
+                    return result;
+                }
             }
-
-            rotated = RotateAround(rotated, target);
-
-            // if (TryFit(flipped, out result, rotations, example))
-            // {
-            //     return result;
-            // }
-
-            // rotated = RotateClockwise(rotated);
-            rotations++;
         }
 
         throw new Exception("Solution not found");
@@ -376,10 +398,7 @@ public class Day06
     {
         var input = ReadLineInput();
 
-        // 49,40 That's not the right answer.
-        // 40,49 That's not the right answer.
-        // 55,34 That's not the right answer
-        Assert.Equal("", Problem2(input));
+        Assert.Equal("34,55", Problem2(input));
     }
 
     [Fact]
