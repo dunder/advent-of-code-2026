@@ -45,17 +45,6 @@ public class Day09
         return openTrace ? TraceResult.OpenTrace : TraceResult.Blocked;
     }
 
-    private static long PartPrintTime(char part) => part switch
-    {
-        '|' => 2,
-        '-' => 3,
-        'F' => 5,
-        '7' => 7,
-        'L' => 11,
-        'J' => 13,
-        _ => throw new ArgumentOutOfRangeException($"Unknown print time for part: {part}")
-    };
-
     private static bool TryRepair(char[,] map, Position position, out char part)
     {
         var where = map[position.Row, position.Column];
@@ -67,13 +56,6 @@ public class Day09
             return false;
         }
 
-        // ...#..
-        // ......
-        // F...F.
-        // L..7..
-        // ......
-        // ...#..
-
         TraceResult up = Trace(map, position, Heading.Up);
         TraceResult right = Trace(map, position, Heading.Right);
         TraceResult down = Trace(map, position, Heading.Down);
@@ -81,7 +63,6 @@ public class Day09
 
         const TraceResult Blocked = TraceResult.Blocked;
         const TraceResult Open = TraceResult.OpenTrace;
-        const TraceResult Damaged = TraceResult.Damaged;
 
         char repairPart = (up, right, down, left) switch
         {
@@ -91,12 +72,12 @@ public class Day09
             (_, Open, Open, _) => 'F',
             (_, _, Open, Open) => '7',
             (Open, _, _, Open) => 'J',
-            (Open or Damaged, Blocked, Open or Damaged, Blocked) => '|',
-            (Blocked, Open or Damaged, Blocked, Open or Damaged) => '-',
-            (Blocked, Damaged or Open, Damaged or Open, Blocked) => 'F',
-            (Blocked, Blocked, Damaged or Open, Damaged or Open) => '7',
-            (Damaged or Open, Blocked, Blocked, Damaged or Open) => 'J',
-            (Damaged or Open, Damaged or Open, Blocked, Blocked) => 'L',
+            (_, Blocked, _, Blocked) => '|',
+            (Blocked, _, Blocked, _) => '-',
+            (Blocked, _, _, Blocked) => 'F',
+            (Blocked, Blocked, _, _) => '7',
+            (_, Blocked, Blocked, _) => 'J',
+            (_, _, Blocked, Blocked) => 'L',
             _ => 'X'
         };
 
@@ -108,6 +89,17 @@ public class Day09
 
         return false;
     }
+
+    private static long PartPrintTime(char part) => part switch
+    {
+        '|' => 2,
+        '-' => 3,
+        'F' => 5,
+        '7' => 7,
+        'L' => 11,
+        'J' => 13,
+        _ => throw new ArgumentOutOfRangeException($"Unknown print time for part: {part}")
+    };
 
     private static long PositionFactor(Position position)
     {
@@ -149,10 +141,6 @@ public class Day09
             {
                 for (int column = 0; column < map.GetLength(1); column++)
                 {
-                    if (row == 1 && column == 18)
-                    {
-                        string t = "test";
-                    }
                     if (TryRepair(map, new(row, column), out char repairPart))
                     {
                         map[row, column] = repairPart;
@@ -177,7 +165,6 @@ public class Day09
     {
         var input = ReadLineInput();
 
-        // 8001818878 That's not the right answer; your answer is too high.
         Assert.Equal(-1, Problem1(input));
     }
 
@@ -202,9 +189,18 @@ public class Day09
     [Trait("Category", "Example")]
     public void FirstStarExample2()
     {
-        var exampleInput = ReadExampleLineInput("Example2");
+        var exampleInput = ReadLineInput();
 
         Assert.Equal(1853455, Problem1(exampleInput));
+    }
+
+    [Fact]
+    [Trait("Category", "Example")]
+    public void FirstStarSmallExample()
+    {
+        var exampleInput = ReadExampleLineInput("SmallExample");
+
+        Assert.Equal(290521, Problem1(exampleInput));
     }
 
     [Fact]
@@ -236,6 +232,15 @@ public class Day09
         char[,] map = exampleInput.ToMap();
 
         Assert.Equal(1853455, PrintTime(map));
+    }
+
+    [Fact]
+    [Trait("Category", "Example")]
+    public void PrintTimeTest3()
+    {
+        var partPrintTime = PartPrintTime('J');
+        var positionFactor = PositionFactor(new Position(25, 2));
+        Assert.Equal(26338, partPrintTime * positionFactor);
     }
 
     [Fact]
