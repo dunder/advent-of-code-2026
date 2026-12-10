@@ -11,36 +11,6 @@ public enum AdjacentSelection
 
 public static class MapExtensions
 {
-    private static readonly Position[] AdjacentOffsets =
-    [
-        new (-1, -1),
-        new (-1, 0),
-        new (-1, 1),
-
-        new (0, -1),
-        new (0, 1),
-
-        new (1, -1),
-        new (1, 0),
-        new (1, 1),
-    ];
-
-    private static readonly Position[] AdjacentOffsetsOrthogonal =
-    [
-        new (-1, 0),
-        new (0, -1),
-        new (0, 1),
-        new (1, 0),
-    ];
-
-    private static readonly Position[] AdjacentOffsetsDiagonal =
-    [
-        new (-1, -1),
-        new (-1, 1),
-        new (1, -1),
-        new (1, 1),
-    ];
-
     public static char[,] ToMap(this string[] input)
     {
         int rowCount = input.Length;
@@ -59,6 +29,25 @@ public static class MapExtensions
         return map;
     }
 
+    public static bool TryGet<T>(this T[,] map, Position position, out T? value)
+    {
+        value = default;
+
+        if (!map.InBounds(position))
+        {
+            return false;
+        }
+
+        value = map.Get(position);
+
+        return true;
+    }
+
+    public static T Get<T>(this T[,] map, Position position)
+    {
+        return map[position.Row, position.Column];
+    }
+
     public static bool InBounds<T>(this T[,] map, Position position)
     {
         return map.InBounds(position.Row, position.Column);
@@ -73,24 +62,33 @@ public static class MapExtensions
         return (uint)column < (uint)columns && (uint)row < (uint)rows;
     }
 
+    public static IEnumerable<(Position position, T value)> Adjacent<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
+    {
+        return AdjacentPositions(map, position, selection)
+            .Select(p => (p, map[p.Row, p.Column]));
+    }
+
     public static IEnumerable<T> AdjacentValues<T>(this T[,] map, int row, int column, AdjacentSelection selection = AdjacentSelection.All)
     {
         return AdjacentValues(map, new (row, column), selection);
     }
 
+    public static IEnumerable<Position> AdjacentDeltas<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
+    {
+        return AdjacentDeltaSelection(map, position, selection)
+            .Where(d => map.InBounds(position + d));
+    }
+
+    public static IEnumerable<Position> AdjacentPositions<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
+    {
+        return AdjacentDeltaSelection(map, position, selection)
+            .Select(o => position + o)
+            .Where(map.InBounds);
+    }
+
     public static IEnumerable<T> AdjacentValues<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
     {
-        var adjacent = selection switch
-        {
-            AdjacentSelection.Diagonal => AdjacentOffsetsDiagonal,
-            AdjacentSelection.Orthogonal => AdjacentOffsetsOrthogonal,
-            AdjacentSelection.All => AdjacentOffsets,
-            _ => throw new ArgumentOutOfRangeException(nameof(selection), $"Unknown selection: {selection}")
-        };
-
-        return adjacent
-            .Select(o => position + o)
-            .Where(map.InBounds)
+        return AdjacentPositions(map, position, selection)
             .Select(p => map[p.Row, p.Column]);
     }
 
@@ -115,4 +113,46 @@ public static class MapExtensions
 
         return string.Join(Environment.NewLine, lines);
     }
-}
+
+    private static IEnumerable<Position> AdjacentDeltaSelection<T>(this T[,] map, Position position, AdjacentSelection selection = AdjacentSelection.All)
+    {
+        var adjacent = selection switch
+        {
+            AdjacentSelection.Diagonal => AdjacentOffsetsDiagonal,
+            AdjacentSelection.Orthogonal => AdjacentOffsetsOrthogonal,
+            AdjacentSelection.All => AdjacentOffsets,
+            _ => throw new ArgumentOutOfRangeException(nameof(selection), $"Unknown selection: {selection}")
+        };
+
+        return adjacent;
+    }
+
+    private static readonly Position[] AdjacentOffsets =
+    [
+        new (-1, -1),
+        Position.DeltaUp,
+        new (-1, 1),
+
+        Position.DeltaRight,
+        Position.DeltaLeft,
+
+        new (1, -1),
+        Position.DeltaDown,
+        new (1, 1),
+    ];
+
+    private static readonly Position[] AdjacentOffsetsOrthogonal =
+    [
+        Position.DeltaUp,
+        Position.DeltaRight,
+        Position.DeltaDown,
+        Position.DeltaLeft
+    ];
+
+    private static readonly Position[] AdjacentOffsetsDiagonal =
+    [
+        new (-1, -1),
+        new (-1, 1),
+        new (1, -1),
+        new (1, 1),
+    ];}

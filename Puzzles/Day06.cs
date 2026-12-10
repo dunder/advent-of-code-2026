@@ -329,7 +329,7 @@ public class Day06
     {
         LoadConnections(input);
 
-        var _ = Untangle();
+        Untangle();
 
         List<Dictionary<int, Position>> variants = [positions, FlipHorizontal(positions)];
 

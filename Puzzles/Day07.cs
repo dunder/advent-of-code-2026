@@ -122,6 +122,55 @@ public class Day07
         return null;
     }
 
+
+    private static Position? Find2(string location)
+    {
+        if (positions.TryGetValue(location, out Position position))
+        {
+            return position;
+        }
+
+        if (between.ContainsKey(location))
+        {
+            List<(string a, string b)> pairs = between[location];
+
+            foreach ((string a, string b) in pairs)
+            {
+                Position? ap = Find2(a);
+                Position? bp = Find2(b);
+
+                if (ap is not null && bp is not null)
+                {
+                    var p = HalfWay(ap.Value, bp.Value);
+                    positions.Add(location, p);
+                    return p;
+                }
+            }
+        }
+
+        if (distances.ContainsKey(location))
+        {
+            List<(string to, Position d)> pairs = distances[location];
+
+            foreach ((string to, Position d) in pairs)
+            {
+                Position? toPosition = Find2(to);
+                if (toPosition is not null)
+                {
+                    Position p = toPosition.Value + d;
+                    positions.Add(location, p);
+                    if (!positions.ContainsKey(to))
+                    {
+                        positions.Add(to, -p);
+                    }
+                    return p;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private static string Problem1(string[] input)
     {
         ReadLocations(input);

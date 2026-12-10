@@ -44,8 +44,58 @@ public class Day08
     private static string Problem2(string[] input)
     {
         PasswordContext context = Parse(input);
+        long prefix = 100000000000000;
 
-        return "";
+
+        // Printed the seed for an n 1 - 499 and saw a pattern emerge.
+        // From index 60735 and onwards a 200 wide string is repeated and the space between the
+        // repeated strings starts with 152 and is increase by 1 for each repeted string
+
+        var seed = context.Seed;
+        var n = 1;
+        while (n < 500)
+        {
+            var append = seed.AsSpan(n-1, n).ToString();
+            var reversed = Reverse(append);
+            seed += reversed;
+            n++;
+        }
+
+        List<(int a, int b)> pairs = [];
+
+        List<string> lines = [];
+
+        for (int i = 0; i < seed.Length - 200; i+=200)
+        {
+            string line = seed.AsSpan(i, 200).ToString();
+            lines.Add(line);
+        }
+
+        // int index = -1;
+        // for (int i = 0; i < seed.Length - 200; i++)
+        // {
+        //     var chunk = seed.AsSpan(i, 200).ToString();
+        //     if (seed.IndexOf(chunk, i + 1) >= 0)
+        //     {
+        //         int nextIndex = seed.IndexOf(chunk, i + 1);
+        //         pairs.Add((i, nextIndex - i - 200));
+        //         index = i;
+        //         continue;
+        //     }
+
+        //     if (pairs.Count > 100)
+        //     {
+        //         break;
+        //     }
+        // }
+
+        // Printed the seed for an n from 1 to 499 and saw a pattern emerge.
+        // From index 60735 and onwards a 200 wide string is repeated and the space between the
+        // repeated strings starts with 152 and is increase by 1 for each repeted string
+
+        File.WriteAllLines(@"C:\temp\aoc\seed.txt", lines);
+
+        return seed.AsSpan(context.Start - 1, context.Length).ToString();
     }
 
     [Fact]
@@ -79,6 +129,6 @@ public class Day08
     {
         var exampleInput = ReadExampleLineInput("Example");
 
-        Assert.Equal("-", Problem2(exampleInput));
+        Assert.Equal("edebcaac", Problem2(exampleInput));
     }
 }
